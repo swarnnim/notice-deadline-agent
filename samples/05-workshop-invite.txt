@@ -1,0 +1,23 @@
+From: Homingo Hack Days <official@homingo.co.in>
+Subject: Live workshop today: build your first Physical AI agent
+Date: Tue, 1 Dec 2026 01:59 IST
+
+Hello Swarnnim,
+
+Cyberwave, one of our Hack Days partners, is running a free live
+workshop for Homingo Hack Days participants.
+
+Build your first Physical AI agent: Tuesday 1 December, 4:30 to 5:30 PM
+IST, live on the Cyberwave Discord.
+
+Khushi from the Cyberwave DevRel team will walk you through spawning a
+simulated robot, giving it an AI agent and running it. No hardware or
+robotics experience needed. If you can write a little Python, you are
+ready.
+
+Register for the workshop before it starts, and sign up to Cyberwave so
+you can follow along live. Every Hack Days participant who signs up gets
+50 free credits.
+
+See you there,
+Team Homingo Hack Days

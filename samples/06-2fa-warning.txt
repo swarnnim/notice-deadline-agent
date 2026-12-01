@@ -1,0 +1,16 @@
+From: GitHub <noreply@github.com>
+Subject: Action required: enable two-factor authentication
+Date: Mon, 30 Nov 2026 05:54 IST
+
+Hi swarnnim,
+
+We first wrote to you about this on 10 Nov 2026.
+
+Your account must enrol in two-factor authentication (2FA) by
+1 December 2026, 00:00 UTC. After that time, access to GitHub.com will
+be limited until enrolment is complete.
+
+To enrol, open your account security settings and add an authenticator
+app or security key. It takes about two minutes.
+
+The GitHub team

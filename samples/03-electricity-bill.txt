@@ -1,0 +1,18 @@
+From: MP Madhya Kshetra Vidyut <alerts@mpmkvvcl.example>
+Subject: Your electricity bill is ready
+Date: Sun, 1 Nov 2026 08:02 IST
+
+Dear consumer,
+
+Your electricity bill for the October billing cycle has been generated
+on 1 Nov 2026.
+
+Bill amount: Rs 89.00
+Units consumed: 41 kWh
+
+Please pay the bill amount due on 16 Nov 2026 to avoid a late-payment
+surcharge. You can pay through the MP Online portal, your bank app, or
+any authorised collection centre.
+
+Thank you,
+MPMKVVCL (Bhopal - Urban)

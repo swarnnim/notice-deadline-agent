@@ -1,0 +1,24 @@
+From: Crystal Crop Protection IPO Registrar <ipo@registrar.example>
+Subject: IPO allotment advice and unblocking intimation
+Date: Tue, 24 Nov 2026 00:17 IST
+
+Dear applicant,
+
+Thank you for applying to the Crystal Crop Protection Limited IPO.
+Your application was submitted on 18 Nov 2026 through your broker.
+
+Allotment summary:
+- Shares applied: 55
+- Shares allotted: 0
+- Amount applied: Rs 14,960.00
+- Amount adjusted towards allotment: Rs 0.00
+- Amount unblocked: Rs 14,960.00
+
+Date of Refund: 25/11/2026
+Expected date of listing: 26 Nov 2026
+
+Since no shares were allotted, the blocked amount will be released back
+to your bank account. Please verify the refund has landed after the
+refund date.
+
+Registrar services team

@@ -1,0 +1,19 @@
+From: Homingo Hack Days <official@homingo.co.in>
+Subject: Hack Days submissions: final checklist before you ship
+Date: Sat, 28 Nov 2026 20:05 IST
+
+Hello Swarnnim,
+
+The build phase started on 21 Nov 2026, and you are at the midpoint.
+Before the submission window opens, run this quick check:
+
+1. Is one end-to-end path of your project working?
+2. Is everything pushed to a public GitHub repo?
+3. Can someone else run it from your README alone?
+4. Have you cut everything the demo does not need?
+
+Submissions close 6 Dec 23:59 IST. Submit your project with the repo
+link, a short demo video and a description of what you built.
+
+Good luck,
+Team Homingo Hack Days
