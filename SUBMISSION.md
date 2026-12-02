@@ -87,8 +87,13 @@ through Olostep's `/v1/scrapes` API (markdown + cleanup) so JS-rendered
 registrar/hackathon pages triage like pasted text. Judging never
 depends on a key: a recorded-response replay
 (`OLOSTEP_FIXTURE=samples/olostep/recorded_scrape.json`) and a plain
-stdlib fallback are built in. [After the live key run, replace this
-sentence with the verified live result.]
+stdlib fallback are built in. The fetch layer is verified end to
+end offline: the recorded-response replay drives the full `--url`
+pipeline (fetch → markdown cleanup → extraction) inside the 88-test
+suite, and the demo video shows it triaging the Hack Days page —
+both deadlines on the page survive (registration 3 Dec primary,
+submission 6 Dec in other_deadlines), and the checklist exports to
+a calendar file with one event per deadline.
 
 **AI tools used.** Built with AI assistance (code generation and
 review); demo narration generated locally with Kokoro TTS. Shipped
@@ -101,10 +106,8 @@ https://github.com/swarnnim/notice-deadline-agent
 
 ## Demo video link (required)
 
-[PASTE PUBLIC VIDEO LINK — YouTube unlisted/public, Loom, or Google
-Drive with link sharing on. The local file is `demo-video.mp4`
-(2:38, 720p) in the repo; upload it and paste the link here. Re-render
-first if the script updates in `demo-video-script.md` are applied.]
+https://youtu.be/PFwcTFLhpYY (YouTube unlisted, 2:58, 720p — anyone
+with the link can watch; verified playing 2 Dec 2026)
 
 ## Deployed link (optional)
 
@@ -130,15 +133,15 @@ Solo — Swarnnim Agnihotri
 
 ## Pre-submit checklist (delete before pasting anywhere public)
 
-- [ ] `git push` the latest local commits to GitHub (repo is public;
-      confirm README on GitHub shows 88 tests + Olostep section).
-- [ ] Upload `demo-video.mp4`, set sharing to anyone-with-link, paste
-      the link above, and open it in a private window to verify.
+- [x] `git push` the latest local commits to GitHub — DONE 2 Dec
+      (commit 91f419b453; GitHub was stale at 46 tests, now 88).
+- [x] Upload `demo-video.mp4` — DONE 2 Dec (unlisted,
+      https://youtu.be/PFwcTFLhpYY, checks clean, playback verified).
 - [ ] Run the Olostep live check with the free-trial key (code
       HMNG5KL) and update the Olostep sentence in the long description
       + README with the verified result.
-- [ ] Fresh-clone test: `git clone` the repo into a temp folder and
-      run `./demo.sh` — must print "88 passed, 0 failed".
+- [x] Fresh-clone test — DONE 2 Dec: clean clone prints
+      "88 passed, 0 failed, 88 total", `./demo.sh` exits 0.
 - [ ] Submit from the dashboard (team captain submits; solo = you)
       before 6 Dec 2026, 11:59 PM IST. Submissions can be edited
       until the deadline — submit early, then polish.

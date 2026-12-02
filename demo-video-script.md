@@ -1,16 +1,14 @@
 # Notice-to-Deadline Agent — demo video script
 
-> **RE-RENDER REQUIRED before upload (2 Dec 2026 hardening pass).** The
-> current `demo-video.mp4` predates the hardening pass: it says "46
-> tests" (now 88), its closing card says "Built by Sam Rock" (must be
-> "Built by Swarnnim Agnihotri"), and it does not show the `.ics`
-> export, `--explain`, or the Olostep URL mode. Re-render with the
-> updated narration below, then upload and paste the public link into
-> `SUBMISSION.md`. Scenes 1, 2, 4, 5, 6 narration can be reused with
-> the count/closing fixes; add a short Scene 6b for Olostep + .ics.
+> **Re-rendered 2 Dec 2026** after the hardening pass: the video now
+> says 88 tests, the closing card reads "Built by Swarnnim Agnihotri",
+> and Scene 6b shows the Olostep URL mode + `.ics` export. The stale
+> v1 render is preserved at
+> `../../hidden_files/demo-video-v1-stale.mp4`. Next step: upload and
+> paste the public link into `SUBMISSION.md`.
 
 **File:** `demo-video.mp4` (same folder)
-**Length:** 2:38 (158.0 s) · 1280×720 · H.264 + AAC · ~5.3 MB
+**Length:** 2:58 (178.2 s) · 1280×720 · H.264 + AAC · ~5.8 MB (re-rendered 2 Dec 2026)
 **Voice:** Kokoro TTS (`am_fenrir`, speed 1.0), generated locally, zero cost
 **Captions:** the narration text below is burned into the bottom of each scene
 **Visuals:** terminal-style frames rendered from real captured command output
@@ -21,7 +19,7 @@ Follows the 4-step demo script in `README.md`: show `samples/` → run
 
 ---
 
-## Scene 1 — Title / the problem (0:00–0:22)
+## Scene 1 — Title / the problem (0:00–0:21)
 
 On screen: title card — "Notice-to-Deadline Agent", "Homingo Hack Days 2026 ·
 Automation track", problem bullets, "Every notice → one sorted checklist
@@ -35,7 +33,7 @@ Narration / caption:
 > one, and it costs real money or a real opportunity. This agent does the
 > triage.
 
-## Scene 2 — The 8 sample notices (0:22–0:40)
+## Scene 2 — The 8 sample notices (0:21–0:39)
 
 Commands shown (real output):
 ```
@@ -49,7 +47,7 @@ Narration / caption:
 > relative 'in three days'. This one says credit requests close 1 December,
 > noon Pacific time. Watch what the agent does with that.
 
-## Scene 3 — Run the demo: tests (0:40–1:13)
+## Scene 3 — Run the demo: tests (0:39–1:17)
 
 Command shown (real output, spread over three frames):
 ```
@@ -71,7 +69,7 @@ Narration / captions:
 > distractor dates that must be rejected, and the Olostep fetch layer running
 > offline. Then the pipeline triages all eight notices.
 
-## Scene 4 — The checklist (1:13–1:48)
+## Scene 4 — The checklist (1:17–1:51)
 
 Real `./demo.sh` checklist output: OVERDUE (electricity bill, IPO refund),
 DUE TODAY (2FA deadline, workshop), THIS WEEK (credits PT→IST, SIP, trial,
@@ -87,7 +85,7 @@ Narration / captions:
 > 4 December, and the Hack Days submission closes 6 December. Below, a flat
 > next-actions list in deadline order.
 
-## Scene 5 — JSON checklist (1:48–2:01)
+## Scene 5 — JSON checklist (1:51–2:03)
 
 Commands shown (real output):
 ```
@@ -101,7 +99,7 @@ Narration / caption:
 > next action, days left. Eight items, ready to feed a dashboard, a reminder
 > bot, or a calendar.
 
-## Scene 6 — Live extraction, PT → IST (2:01–2:20)
+## Scene 6 — Live extraction, PT → IST (2:03–2:22)
 
 Command shown (real output):
 ```
@@ -116,7 +114,7 @@ Narration / caption:
 > deadline, converts it to 2 December, 1:30 AM IST, marks it this-week, and
 > states the action: request the free credits before requests close.
 
-## Scene 6b — NEW: Olostep URL mode + calendar export (insert before closing)
+## Scene 6b — Olostep URL mode + calendar export (2:22–2:41)
 
 Commands shown (real output):
 ```
@@ -132,7 +130,7 @@ Narration / caption:
 > second. And the whole checklist exports to a calendar file, one event per
 > deadline.
 
-## Scene 7 — Closing (2:20–2:38)
+## Scene 7 — Closing (2:41–2:58)
 
 On screen: closing card — pipeline summary, "Stdlib-only Python · zero cost
 · fully offline", "Homingo Hack Days 2026 — Automation track (B1 · B3) ·
@@ -149,11 +147,18 @@ Narration / caption:
 ## How it was produced
 
 - Real outputs captured by running, in this folder:
-  `./demo.sh`,
+  `./demo.sh` (ends "88 passed, 0 failed, 88 total"),
+  `ls samples/`, `cat samples/07-credits-close-pt.txt`,
   `python3 agent.py --text "Credit requests close 1 Dec 12:00 PM PT, so send yours in soon" --today 2026-12-01`,
-  `head -16 out/checklist.json`, and the item-count one-liner above.
+  `head -16 out/checklist.json`, the item-count one-liner above,
+  `OLOSTEP_FIXTURE=samples/olostep/recorded_scrape.json python3 agent.py --url https://hackathon.homingo.co.in/hackathons/edition-01 --today 2026-12-01`
+  (two deadlines survive: registration 3 Dec primary, submission 6 Dec
+  in "Also"), and `grep -c BEGIN:VEVENT out/checklist.ics` → 8.
 - Frames rendered programmatically (PIL, DejaVu Sans Mono) from those exact
   captured texts; long lines wrap as they would in a terminal.
-- Narration generated with Kokoro (local venv, `am_fenrir`).
-- Assembled with ffmpeg: per-scene H.264/AAC segments with 0.3 s fades,
-  concatenated; verified with ffprobe (158.0 s, 1280×720, H.264 + AAC).
+- Narration generated with Kokoro (local venv, `am_fenrir`, speed 1.0),
+  using the narration text above verbatim.
+- Assembled with ffmpeg: per-beat H.264/AAC segments with 0.3 s fades,
+  concatenated; verified with ffprobe (178.2 s, 1280×720, H.264 + AAC,
+  6,037,160 bytes) on 2 Dec 2026. Build assets:
+  `../../hidden_files/video-v2-build/`.
