@@ -5,7 +5,9 @@
 An agent that reads the notices that pile up in your inbox — SIP reminders,
 hackathon mails, bills, IPO allotment advices, workshop invites, security
 warnings — and turns each one into a single sorted deadline checklist with
-the next action you actually have to take.
+the next action you actually have to take. It also fetches notice pages
+from URLs (via the Olostep web data API) and exports the checklist to your
+calendar as an `.ics` file.
 
 ```
 Notice-to-Deadline checklist — today: 2026-12-01 (IST)
@@ -40,8 +42,8 @@ locked GitHub account.
 
 Manually tracking this is a part-time job. This agent does the triage:
 every notice becomes one checklist line — *what, when (in IST), how urgent,
-what to do next* — sorted so the overdue and due-today items are always on
-top.
+how confident the extraction is, what to do next* — sorted so the overdue
+and due-today items are always on top.
 
 ## What the agent does
 
@@ -52,6 +54,9 @@ For each notice it extracts:
 | `title` | "AutoPay reminder: your SIP instalment is coming up" |
 | `source` | "Groww" |
 | `deadline_ist` | `2026-12-04T23:59:00+05:30` |
+| `deadline_text` | `"4 Dec 2026"` (the exact text it matched) |
+| `confidence` | `high` / `medium` / `low` (keyword strength behind the pick) |
+| `other_deadlines` | further plausible deadlines in the same notice |
 | `category` | `investment` / `hackathon` / `bill` / `other` |
 | `urgency` | `overdue` / `due-today` / `this-week` / `later` |
 | `next_action` | "Set up AutoPay or add funds before the instalment date" |
@@ -60,72 +65,134 @@ For each notice it extracts:
 Outputs:
 
 1. **Human-readable summary** — grouped OVERDUE → DUE TODAY → THIS WEEK →
-   LATER, each item with its next action, followed by a flat NEXT ACTIONS
-   list in deadline order.
+   LATER, each item with its next action (plus `Also:` lines for extra
+   deadlines in the same notice, and a `low confidence — verify` flag
+   where the extraction is a bare date with no deadline keywords),
+   followed by a flat NEXT ACTIONS list in deadline order.
 2. **JSON checklist** — the same items, machine-readable, for wiring into
    other tools (a dashboard, a reminder bot, a calendar).
+3. **`.ics` calendar file** (`--ics`) — one event per deadline, ready to
+   import into Google Calendar / Outlook / Apple Calendar.
+4. **`--explain`** — prints the candidate scoring behind every pick, so
+   any deadline can be audited: which dates were considered, their
+   scores, and which were rejected as metadata.
 
 ## Architecture
 
 ```
- notices (.txt/.md files, stdin, or --text)
+ notices (.txt/.md files, stdin, --text, or --url pages)
         │
         ▼
- ┌─────────────┐   headers parsed (Subject → title, From → source);
- │   INGEST    │   Date:/Sent: headers stripped so they can't be
- └──────┬──────┘   mistaken for deadlines
+ ┌─────────────┐   files/stdin/text read directly; --url pages are
+ │   INGEST    │   fetched via Olostep (markdown + cleanup) when
+ │             │   OLOSTEP_API_KEY is set, replayed from a recorded
+ │             │   response when OLOSTEP_FIXTURE is set (offline),
+ │             │   else plain-fetched. Headers parsed (Subject →
+ │             │   title, From → source); Date:/Sent: stripped.
+ └──────┬──────┘
         ▼
  ┌─────────────┐   every date-like string becomes a candidate:
  │   EXTRACT   │   "4 Dec 2026", "Dec 4, 2026", "2026-12-04",
- │             │   "25/11/2026" (DD/MM/YYYY), year-less "4 Dec",
- │             │   relative "today / tomorrow / in 3 days".
- │             │   Each candidate is scored by deadline keywords in
- │             │   the text before it ("due", "close", "by", "refund"...)
- │             │   and penalized for metadata words ("generated",
- │             │   "submitted", "received"). Times and timezone labels
- │             │   (IST / UTC / PT / ET) are converted to IST.
+ │             │   "25/11/2026", "25.11.2026", ranges "4-6 Dec
+ │             │   2026" (end date wins), year-less "4 Dec",
+ │             │   relative "tomorrow / in 3 days / in 2 weeks".
+ │             │   Candidates are scored by deadline keywords in
+ │             │   their own sentence ("due", "close", "by"...) and
+ │             │   rejected when only metadata words ("generated",
+ │             │   "submitted") support them. Impossible dates
+ │             │   (30 Feb) are skipped, never fatal. Times are
+ │             │   matched within the same sentence; IST / UTC /
+ │             │   PT / ET convert to IST with the real US DST rule.
  └──────┬──────┘
         ▼
  ┌─────────────┐   category by keyword rules (investment / bill /
  │  CLASSIFY   │   hackathon / other); next action by trigger rules
  │             │   (AutoPay → set up AutoPay; refund → verify it
- │             │   landed; 2FA → enable 2FA...); urgency vs --today.
+ │             │   landed; 2FA → enable 2FA...); urgency vs --today;
+ │             │   confidence from the winning candidate's score.
  └──────┬──────┘
         ▼
- ┌─────────────┐   sorted by deadline (overdue naturally first);
- │  CHECKLIST  │   summary text + JSON file.
+ ┌─────────────┐   duplicates removed; sorted by deadline (overdue
+ │  CHECKLIST  │   naturally first); summary + JSON + .ics out.
  └─────────────┘
 ```
 
 Design choices, honestly stated:
 
-- **Stdlib-only Python, zero cost, fully offline.** No API keys, no
-  network, no paid services. The demo runs in about a second.
+- **Stdlib-only Python, zero cost.** The core pipeline needs no API keys
+  and no network; the demo runs in about a second. The optional Olostep
+  fetch uses a free trial key (500 requests, no card) and degrades
+  gracefully without one.
 - **Rule-based extraction, not an LLM call.** Deterministic and testable:
-  the test suite pins exact expected deadlines, including the PT→IST
-  conversion that crosses the date line (1 Dec 12:00 PM PT → 2 Dec
-  01:30 IST). An LLM extractor is a drop-in upgrade path (see Future
-  work), but rules already handle the formats real notices use.
-- **Timezone conversion is explicit.** IST is fixed (+5:30); PT/ET use a
-  month-based DST approximation (PDT/EDT roughly April–October). Date-only
-  deadlines are treated as end-of-day (23:59 IST).
+  the 88-assertion test suite pins exact expected deadlines, including
+  the PT→IST conversion that crosses the date line (1 Dec 12:00 PM PT →
+  2 Dec 01:30 IST), DST boundary days, leap days, impossible dates and
+  distractor rejection. An LLM extractor is a drop-in upgrade path (see
+  Future work), but rules already handle the formats real notices use —
+  and when the rules are unsure, the output says so (`confidence: low`)
+  instead of guessing silently.
+- **Timezone conversion is explicit.** IST is fixed (+5:30). PT/ET use
+  the real US DST rule (second Sunday of March → first Sunday of
+  November), so 15 Mar noon PT is PDT and 1 Nov noon PT is PST.
+  Date-only deadlines are treated as end-of-day (23:59 IST). Urgency is
+  date-granular against `--today`: a deadline at 05:30 today reads
+  "due-today" with its exact time shown.
 - **Year-less dates** ("due 16 Nov") take the current year, rolling to
   next year only if that would be >90 days in the past — so a November
   bill seen in December stays overdue instead of jumping a year ahead.
+  29 Feb rolls to the next leap year.
+- **Numeric dates** default to Indian DD/MM; a US MM/DD date is accepted
+  only when DD/MM is impossible (e.g. `04/13/2026`).
+- **Multi-deadline notices** keep every plausible deadline: the most
+  urgent top-scored one is primary, the rest appear as `other_deadlines`
+  / `Also:` lines.
+
+## Olostep integration (partner prize: Best use of Olostep)
+
+Many notices arrive as links, not text: registrar portals, hackathon
+pages, workshop pages. `--url` mode fetches those pages through
+[Olostep](https://www.olostep.com) (`POST /v1/scrapes`, markdown format
+with the postlight cleanup transformer) and triages the cleaned text
+exactly like a pasted notice — including JS-rendered pages a plain fetch
+cannot read.
+
+Three modes, in priority order:
+
+| Mode | How | Network/key |
+|---|---|---|
+| Recorded replay | `OLOSTEP_FIXTURE=samples/olostep/recorded_scrape.json` | none — offline judging |
+| Live Olostep | `OLOSTEP_API_KEY=<key>` (free trial, code HMNG5KL) | Olostep API |
+| Plain fallback | neither set | direct stdlib fetch + HTML-to-text |
+
+The fixture is a response in the documented API schema
+(`result.markdown_content` + `result.page_metadata`), labelled as a
+fixture in the file; the test suite verifies the request shape, the
+response parsing, the no-key fallback and the error paths offline.
+Fetch failures become checklist items with a `fetch_error` note instead
+of crashing the run. The API key is read from the environment only and
+is never printed.
+
+**Live-verification status:** implemented and offline-tested (see test
+suite, "Olostep fetch layer" block). A live run against a real page
+needs the builder's free-trial key; that one-command check is:
+
+```bash
+OLOSTEP_API_KEY=<key> python3 agent.py --url https://hackathon.homingo.co.in/hackathons/edition-01 --today 2026-12-01
+```
 
 ## How to run
 
 Requires Python 3.10+. No dependencies to install.
 
 ```bash
-# Full demo: tests + pipeline on the bundled samples (~1 second)
+# Full demo: tests + pipeline + .ics + offline Olostep replay (~2 seconds)
 ./demo.sh
 
 # Triage a folder of notices (dates relative to a fixed "today")
 python3 agent.py --input samples --today 2026-12-01
 
-# Same, and write the JSON checklist
-python3 agent.py --input samples --today 2026-12-01 --json out/checklist.json
+# Same, with JSON checklist and calendar export
+python3 agent.py --input samples --today 2026-12-01 --json out/checklist.json --ics out/checklist.ics
 
 # One notice from stdin
 cat samples/01-groww-sip-autopay.txt | python3 agent.py --stdin --today 2026-12-01
@@ -133,10 +200,16 @@ cat samples/01-groww-sip-autopay.txt | python3 agent.py --stdin --today 2026-12-
 # One notice inline
 python3 agent.py --text "Your SIP instalment is due 4 Dec 2026" --today 2026-12-01
 
+# A notice page by URL (Olostep when a key is set; see above)
+python3 agent.py --url https://example.com/notice --today 2026-12-01
+
+# Audit the extraction: candidate scores behind every pick
+python3 agent.py --input samples --today 2026-12-01 --explain
+
 # JSON to stdout instead of the summary
 python3 agent.py --input samples --today 2026-12-01 --format json
 
-# Tests only (46 assertions, exits non-zero on any failure)
+# Tests only (88 assertions, exits non-zero on any failure)
 python3 test_agent.py
 ```
 
@@ -149,73 +222,104 @@ current date in IST.
    hackathon deadline mail, electricity bill, IPO allotment/refund advice,
    workshop invite, GitHub 2FA warning, a PT-timezone credits deadline, a
    relative-date trial notice).
-2. Run `./demo.sh`. Point out the test results (46/46), then the checklist:
+2. Run `./demo.sh`. Point out the test results (88/88), then the checklist:
    overdue bill and IPO refund first, today's 2FA deadline and workshop
    next, then the week ahead — including the PT deadline correctly landing
    on 2 Dec 01:30 IST.
-3. Open `out/checklist.json` to show the structured output.
+3. Open `out/checklist.json` (structured output) and `out/checklist.ics`
+   (calendar-ready events).
 4. Run one live extraction: `python3 agent.py --text "Registration closes
    12 Dec 6:00 PM IST"` and show the new item.
+5. Show `--explain` rejecting a "generated on" distractor date, and the
+   offline Olostep replay triaging a fetched page with two deadlines.
 
 ## Homingo problem-statement mapping
 
 - **B1 — Replace a department, not a task.** Deadline triage is normally a
   human job (an assistant reading every mail and maintaining a tracker).
-  This agent replaces that whole function end-to-end: ingest → extract →
-  classify → prioritized checklist with actions, for every notice type at
-  once, not one narrow reminder.
+  This agent replaces that whole function end-to-end: ingest (files,
+  text, or fetched pages) → extract → classify → prioritized checklist
+  with actions and a calendar export, for every notice type at once, not
+  one narrow reminder.
 - **B3 — The AI on-call engineer.** The agent watches for time-critical
   signals and escalates by urgency: overdue items surface first with the
   corrective action attached (pay the bill, verify the refund, enable
   2FA before access is restricted) — the same "detect, prioritize, state
   the fix" loop an on-call engineer runs, applied to personal operations.
 
-## Partner-prize angles (integrations NOT yet wired)
-
-Stated honestly: these are planned integrations, not working code today.
+## Partner-prize angles
 
 - **Olostep — "Best use of Olostep" prize, up to $100 cash (code
-  HMNG5KL).** Planned: use Olostep to fetch and clean notice content from
-  web pages that arrive as links (registrar portals, hackathon pages), so
-  the agent can triage link-only notices, not just pasted text.
-- **Cyberwave — "Best use of Cyberwave" prize, 100 credits.** Planned: a
-  Physical-AI twist — a simulated robot "desk assistant" that physically
-  points at / announces the most urgent checklist item. The checklist JSON
-  is already the right input shape for that.
+  HMNG5KL).** Implemented (see the Olostep section above): `--url` mode
+  fetches link-only notices through Olostep and triages them end-to-end,
+  with an offline recorded-response replay and a no-key fallback so
+  judging never depends on a key.
+- **Cyberwave — "Best use of Cyberwave" prize, 100 credits.** Planned,
+  not wired: a Physical-AI twist — a simulated robot "desk assistant"
+  that physically points at / announces the most urgent checklist item.
+  The checklist JSON is already the right input shape for that.
 
 ## What works today vs future work
 
-**Works today (tested, 46/46 assertions):**
+**Works today (tested, 88/88 assertions):**
 
-- Ingest from a folder of `.txt`/`.md` files, stdin, or `--text`.
+- Ingest from a folder of `.txt`/`.md` files, stdin, `--text`, or
+  `--url` pages (Olostep / recorded replay / plain fetch).
 - Deadline extraction across the formats above, including PT/UTC→IST
-  conversion, DD/MM/YYYY, year-less and relative dates, and distractor
-  dates (generated/submitted/received) correctly rejected.
-- Category, urgency and next-action assignment per notice.
-- Sorted summary + JSON checklist outputs.
+  conversion with exact DST boundaries, DD/MM/YYYY + dotted + US
+  numeric dates, ranges, year-less and relative dates, leap days, and
+  distractor dates (generated/submitted/received) rejected — a notice
+  with only metadata dates reports no deadline instead of inventing one.
+- Impossible dates (30 Feb, month 13) skipped safely; one bad file or
+  failed fetch never kills the run.
+- Category, urgency, confidence and next-action assignment per notice;
+  multi-deadline notices keep all plausible deadlines.
+- Sorted summary + JSON checklist + `.ics` calendar export; duplicate
+  notices removed and counted; `--explain` audit view.
 - Eight sample notices modeled on real ones (written fresh for this
   project; no real email bodies copied).
+
+**Known limits (stated plainly):**
+
+- Extraction is rule-based: very unusual phrasings ("by the end of next
+  week", spelled-out dates like "the fourth of December") are not
+  parsed yet; bare dates with no deadline keywords are flagged
+  `low confidence` rather than hidden.
+- Urgency is date-granular (see above); `within 24 hours` anchors to
+  the start of `--today` because notices rarely carry a trustworthy
+  send time.
+- The plain-fetch fallback cannot read JavaScript-rendered pages —
+  that is precisely what the Olostep mode adds.
 
 **Future work (not in this submission):**
 
 - Live Gmail ingestion (read the inbox directly instead of files).
-- Olostep integration for link-only notices (partner prize above).
 - Cyberwave robot-announcer demo (partner prize above).
-- Optional LLM extractor for messier phrasings, with the rule-based path
-  as fallback.
+- Optional LLM extractor for messier phrasings, with the rule-based
+  path as fallback and the confidence label deciding when to call it.
 - Reminder delivery (Telegram/WhatsApp ping when an item turns overdue).
-- Multi-deadline notices (today the agent keeps the single best-scoring
-  deadline per notice).
+
+## AI tools and libraries used
+
+Per Hack Days rules: this project was built with AI assistance (code
+generation and review), and the demo video narration was generated
+locally with Kokoro TTS. The shipped code itself is Python 3.10+
+standard library only — no third-party packages, no paid APIs in the
+core pipeline; the optional Olostep fetch uses Olostep's free trial.
+The extraction logic is deterministic rules, fully covered by the test
+suite in `test_agent.py`.
 
 ## Project layout
 
 ```
 deadline-agent/
 ├── agent.py          # the agent: ingest → extract → classify → checklist
-├── test_agent.py     # 46-assertion test suite (fixed --today)
-├── demo.sh           # tests + full pipeline, ~1 second
+├── olostep_fetch.py  # Olostep /v1/scrapes client + offline replay + fallback
+├── test_agent.py     # 88-assertion test suite (fixed --today)
+├── demo.sh           # tests + pipeline + .ics + Olostep replay
 ├── README.md         # this file
-├── samples/          # 8 realistic notices
+├── SUBMISSION.md     # paste-ready Hack Days dashboard package
+├── samples/          # 8 realistic notices + Olostep recorded response
 │   ├── 01-groww-sip-autopay.txt
 │   ├── 02-hackathon-deadline.txt
 │   ├── 03-electricity-bill.txt
@@ -223,8 +327,9 @@ deadline-agent/
 │   ├── 05-workshop-invite.txt
 │   ├── 06-2fa-warning.txt
 │   ├── 07-credits-close-pt.txt
-│   └── 08-trial-relative.txt
-└── out/              # generated by the demo (checklist.json)
+│   ├── 08-trial-relative.txt
+│   └── olostep/recorded_scrape.json
+└── out/              # generated by the demo (checklist.json/.ics)
 ```
 
 Built for Homingo Hack Days 2026 (Automation track) by Swarnnim Agnihotri.

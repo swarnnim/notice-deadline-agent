@@ -1,0 +1,144 @@
+# Homingo Hack Days — dashboard submission package (paste-ready)
+
+Submit from the Hack Days dashboard between 4 Dec and 6 Dec 2026,
+11:59 PM IST. Fields below map to the published requirements: public
+GitHub repository with README + setup steps (required), short demo
+video link (required), deployed link and pitch deck (optional).
+Edit anything in [brackets] before submitting.
+
+---
+
+## Project name
+
+Notice-to-Deadline Agent
+
+## Track
+
+Automation
+
+## Problem statements
+
+B1 — Replace a department, not a task
+B3 — The AI on-call engineer
+
+## Tagline (one line)
+
+Every deadline-bearing notice — mail, bill, or web page — becomes one
+sorted checklist with the next action, in IST, ready for your calendar.
+
+## Description (short, ~80 words)
+
+Students drown in deadline-bearing notices: SIP reminders, hackathon
+mails, bills, IPO refund advices, security warnings. Deadlines hide in
+prose, mixed timezones and distractor dates. The Notice-to-Deadline
+Agent triages them end-to-end: it extracts each deadline (converting
+PT/UTC to IST), classifies the notice, states the next action, flags
+low-confidence extractions instead of guessing, and outputs a sorted
+checklist as text, JSON and a calendar `.ics` file. Stdlib-only
+Python, zero cost, 88/88 tests passing.
+
+## Description (long)
+
+**Problem.** A student juggling hackathons, investments and bills gets
+deadline-bearing mail from a dozen senders in a dozen formats: "due
+4 Dec 2026", "submissions close 6 Dec 23:59 IST", "credit requests
+close 1 Dec 12:00 PM PT", "enrol by 1 December 2026, 00:00 UTC", "your
+trial ends in 3 days". The real deadline sits next to distractor dates
+(when the bill was generated, when the application was submitted).
+Missing one costs real money or a real opportunity. Tracking this by
+hand is a part-time job — a department of one.
+
+**What we built.** An agent that replaces that triage function
+end-to-end (B1) and runs the on-call loop on personal operations (B3):
+detect the time-critical signal, prioritize by urgency, state the fix.
+
+- **Ingest** notices from files, stdin, inline text, or web pages
+  fetched through the Olostep API (`--url` mode) for link-only notices.
+- **Extract** deadlines across real-world formats — "4 Dec 2026",
+  "Dec 4, 2026", ISO, DD/MM/YYYY, dotted and US numeric dates, ranges
+  ("4-6 Dec 2026" → the end date), year-less dates, relative dates
+  ("in 2 weeks") — scoring each candidate by deadline keywords in its
+  own sentence and rejecting metadata dates (generated/submitted/
+  received). A notice with only metadata dates reports *no deadline*
+  rather than inventing one. Impossible dates (30 Feb) are skipped,
+  never fatal. Times are matched within the same sentence, and
+  IST/UTC/PT/ET convert to IST with the exact US DST rule — 1 Dec
+  12:00 PM PT correctly lands on 2 Dec 01:30 IST.
+- **Classify** each notice (investment / bill / hackathon / other),
+  attach the concrete next action (set up AutoPay, verify the refund,
+  enable 2FA...), compute urgency against today, and label extraction
+  confidence (high/medium/low). Multi-deadline notices keep every
+  plausible deadline.
+- **Output** a sorted checklist (overdue first) as a readable summary,
+  machine-readable JSON, and an `.ics` calendar file. `--explain`
+  prints the candidate scoring behind every pick, so any deadline can
+  be audited.
+
+**Why rules, not an LLM call.** Deterministic extraction is testable:
+an 88-assertion suite pins exact expected deadlines, including DST
+boundary days, leap days, distractor rejection and the Olostep fetch
+layer (request shape, recorded-response replay, no-key fallback, error
+paths). Where the rules are unsure, the output says `low confidence —
+verify` instead of guessing silently. Stdlib-only Python: zero cost,
+runs offline in about two seconds (`./demo.sh`).
+
+**Olostep (Best use of Olostep).** `--url` mode fetches notice pages
+through Olostep's `/v1/scrapes` API (markdown + cleanup) so JS-rendered
+registrar/hackathon pages triage like pasted text. Judging never
+depends on a key: a recorded-response replay
+(`OLOSTEP_FIXTURE=samples/olostep/recorded_scrape.json`) and a plain
+stdlib fallback are built in. [After the live key run, replace this
+sentence with the verified live result.]
+
+**AI tools used.** Built with AI assistance (code generation and
+review); demo narration generated locally with Kokoro TTS. Shipped
+code is Python 3.10+ standard library only; Olostep free trial for the
+optional fetch.
+
+## GitHub repository (required)
+
+https://github.com/swarnnim/notice-deadline-agent
+
+## Demo video link (required)
+
+[PASTE PUBLIC VIDEO LINK — YouTube unlisted/public, Loom, or Google
+Drive with link sharing on. The local file is `demo-video.mp4`
+(2:38, 720p) in the repo; upload it and paste the link here. Re-render
+first if the script updates in `demo-video-script.md` are applied.]
+
+## Deployed link (optional)
+
+Not applicable — this is a local CLI agent by design (zero-cost,
+offline). Judges can run it in ~2 seconds: `./demo.sh` (see README).
+
+## Pitch deck (optional)
+
+[Optional. If time permits, a 4-slide deck: problem → pipeline →
+live checklist output → Olostep + tests. The README's architecture
+diagram and demo steps cover the same ground.]
+
+## Tech stack (if asked)
+
+Python 3.10+ (standard library only), Olostep web data API (optional
+`--url` fetch), Kokoro TTS (demo narration).
+
+## Team
+
+Solo — Swarnnim Agnihotri
+
+---
+
+## Pre-submit checklist (delete before pasting anywhere public)
+
+- [ ] `git push` the latest local commits to GitHub (repo is public;
+      confirm README on GitHub shows 88 tests + Olostep section).
+- [ ] Upload `demo-video.mp4`, set sharing to anyone-with-link, paste
+      the link above, and open it in a private window to verify.
+- [ ] Run the Olostep live check with the free-trial key (code
+      HMNG5KL) and update the Olostep sentence in the long description
+      + README with the verified result.
+- [ ] Fresh-clone test: `git clone` the repo into a temp folder and
+      run `./demo.sh` — must print "88 passed, 0 failed".
+- [ ] Submit from the dashboard (team captain submits; solo = you)
+      before 6 Dec 2026, 11:59 PM IST. Submissions can be edited
+      until the deadline — submit early, then polish.

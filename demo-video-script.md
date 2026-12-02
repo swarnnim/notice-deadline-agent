@@ -1,5 +1,14 @@
 # Notice-to-Deadline Agent — demo video script
 
+> **RE-RENDER REQUIRED before upload (2 Dec 2026 hardening pass).** The
+> current `demo-video.mp4` predates the hardening pass: it says "46
+> tests" (now 88), its closing card says "Built by Sam Rock" (must be
+> "Built by Swarnnim Agnihotri"), and it does not show the `.ics`
+> export, `--explain`, or the Olostep URL mode. Re-render with the
+> updated narration below, then upload and paste the public link into
+> `SUBMISSION.md`. Scenes 1, 2, 4, 5, 6 narration can be reused with
+> the count/closing fixes; add a short Scene 6b for Olostep + .ics.
+
 **File:** `demo-video.mp4` (same folder)
 **Length:** 2:38 (158.0 s) · 1280×720 · H.264 + AAC · ~5.3 MB
 **Voice:** Kokoro TTS (`am_fenrir`, speed 1.0), generated locally, zero cost
@@ -46,19 +55,21 @@ Command shown (real output, spread over three frames):
 ```
 $ ./demo.sh
 ```
-Test section: 32 sample assertions + 14 unit checks, ending
-"46 passed, 0 failed, 46 total", then the pipeline header.
+Test section: sample assertions + unit checks + hardening checks +
+Olostep offline checks, ending "88 passed, 0 failed, 88 total", then
+the pipeline header.
 
 Narration / captions:
-> One command runs everything: a 46-assertion test suite, then the pipeline
+> One command runs everything: an 88-assertion test suite, then the pipeline
 > on the samples. The tests pin the exact expected deadline for every notice.
 
-> All 46 tests pass: every sample's deadline, category, urgency and next
+> All 88 tests pass: every sample's deadline, category, urgency and next
 > action match expectations.
 
-> The unit checks cover the hard cases: Pacific time crossing the date line,
-> UTC conversion, year-less dates, and relative dates like 'tomorrow'. Then
-> the pipeline triages all eight notices.
+> The hardening checks cover the hard cases: Pacific time crossing the date line,
+> exact DST boundary days, leap days, impossible dates that must not crash,
+> distractor dates that must be rejected, and the Olostep fetch layer running
+> offline. Then the pipeline triages all eight notices.
 
 ## Scene 4 — The checklist (1:13–1:48)
 
@@ -105,11 +116,27 @@ Narration / caption:
 > deadline, converts it to 2 December, 1:30 AM IST, marks it this-week, and
 > states the action: request the free credits before requests close.
 
+## Scene 6b — NEW: Olostep URL mode + calendar export (insert before closing)
+
+Commands shown (real output):
+```
+$ OLOSTEP_FIXTURE=samples/olostep/recorded_scrape.json python3 agent.py --url https://hackathon.homingo.co.in/hackathons/edition-01 --today 2026-12-01
+$ grep -c BEGIN:VEVENT out/checklist.ics
+8
+```
+
+Narration / caption:
+> Notices also arrive as links. The agent fetches the page through Olostep,
+> cleans it to markdown, and triages it like any pasted notice — this page
+> carries two deadlines, and both survive: registration first, submission
+> second. And the whole checklist exports to a calendar file, one event per
+> deadline.
+
 ## Scene 7 — Closing (2:20–2:38)
 
 On screen: closing card — pipeline summary, "Stdlib-only Python · zero cost
 · fully offline", "Homingo Hack Days 2026 — Automation track (B1 · B3) ·
-Built by Sam Rock".
+Built by Swarnnim Agnihotri".
 
 Narration / caption:
 > The Notice-to-Deadline Agent replaces manual deadline triage end to end:
