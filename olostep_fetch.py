@@ -52,7 +52,7 @@ def _check_url(url: str) -> None:
         raise FetchError(f"not a valid http(s) URL: {url!r}")
 
 
-def _open(request: Request, opener, timeout: int = 30) -> bytes:
+def _open(request: Request, opener, timeout: int = 120) -> bytes:
     try:
         with opener(request, timeout=timeout) as response:
             return response.read()

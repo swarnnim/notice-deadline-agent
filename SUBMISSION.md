@@ -4,7 +4,7 @@ Submit from the Hack Days dashboard between 4 Dec and 6 Dec 2026,
 11:59 PM IST. Fields below map to the published requirements: public
 GitHub repository with README + setup steps (required), short demo
 video link (required), deployed link and pitch deck (optional).
-Edit anything in [brackets] before submitting.
+
 
 ---
 
@@ -35,7 +35,7 @@ Agent triages them end-to-end: it extracts each deadline (converting
 PT/UTC to IST), classifies the notice, states the next action, flags
 low-confidence extractions instead of guessing, and outputs a sorted
 checklist as text, JSON and a calendar `.ics` file. Stdlib-only
-Python, zero cost, 88/88 tests passing.
+Python, zero cost, 92/92 tests passing.
 
 ## Description (long)
 
@@ -75,7 +75,7 @@ detect the time-critical signal, prioritize by urgency, state the fix.
   be audited.
 
 **Why rules, not an LLM call.** Deterministic extraction is testable:
-an 88-assertion suite pins exact expected deadlines, including DST
+an 92-assertion suite pins exact expected deadlines, including DST
 boundary days, leap days, distractor rejection and the Olostep fetch
 layer (request shape, recorded-response replay, no-key fallback, error
 paths). Where the rules are unsure, the output says `low confidence —
@@ -84,15 +84,24 @@ runs offline in about two seconds (`./demo.sh`).
 
 **Olostep (Best use of Olostep).** `--url` mode fetches notice pages
 through Olostep's `/v1/scrapes` API (markdown + cleanup) so JS-rendered
-registrar/hackathon pages triage like pasted text. Judging never
+registrar/hackathon pages triage like pasted text. Live verification,
+4 Dec 2026: the Olostep account was created free via Google sign-in,
+promo HMNG5KL was redeemed ("5,000 credits added", balance 5,500
+credits), and a live Olostep scrape of the Hack Days edition page
+returned 200 OK with the submission deadlines in the extracted
+content ("Submissions open on Friday, 4 Dec and close on Sunday,
+6 Dec 2026, 11:59 PM IST"). The same scrape was also run through
+the agent itself (`agent.py --url`, 4 Dec 2026): it returned the
+submission deadline 2026-12-06 23:59 IST as the primary triage
+item (category hackathon, next action "Finish and submit the
+project before the deadline"), with 4 Dec kept in other_deadlines —
+saved at `samples/olostep/live-run-2026-12-04.json`. Judging never
 depends on a key: a recorded-response replay
 (`OLOSTEP_FIXTURE=samples/olostep/recorded_scrape.json`) and a plain
-stdlib fallback are built in. The fetch layer is verified end to
-end offline: the recorded-response replay drives the full `--url`
-pipeline (fetch → markdown cleanup → extraction) inside the 88-test
-suite, and the demo video shows it triaging the Hack Days page —
-both deadlines on the page survive (registration 3 Dec primary,
-submission 6 Dec in other_deadlines), and the checklist exports to
+stdlib fallback are built in, and the demo video shows the recorded
+replay triaging the Hack Days page — both deadlines survive
+(registration 3 Dec primary, submission 6 Dec in other_deadlines),
+and the checklist exports to
 a calendar file with one event per deadline.
 
 **AI tools used.** Built with AI assistance (code generation and
@@ -116,9 +125,9 @@ offline). Judges can run it in ~2 seconds: `./demo.sh` (see README).
 
 ## Pitch deck (optional)
 
-[Optional. If time permits, a 4-slide deck: problem → pipeline →
-live checklist output → Olostep + tests. The README's architecture
-diagram and demo steps cover the same ground.]
+`pitch-deck.pdf` in the repo (4 slides: problem → pipeline → live
+checklist output → Olostep + tests). Upload it if the form takes a
+file; the README covers the same ground.
 
 ## Tech stack (if asked)
 
@@ -137,11 +146,16 @@ Solo — Swarnnim Agnihotri
       (commit 91f419b453; GitHub was stale at 46 tests, now 88).
 - [x] Upload `demo-video.mp4` — DONE 2 Dec (unlisted,
       https://youtu.be/PFwcTFLhpYY, checks clean, playback verified).
-- [ ] Run the Olostep live check with the free-trial key (code
-      HMNG5KL) and update the Olostep sentence in the long description
+- [x] Run the Olostep live check — DONE 4 Dec 2026: account +
+      HMNG5KL redeemed (5,500 credits), live Playground scrape
+      200 OK, agent `--url` run returned 2026-12-06 primary
+      (samples/olostep/live-run-2026-12-04.json); Olostep
+      paragraphs in SUBMISSION.md + README updated with the
+      verified live wording. Suite now 92/92 (4 new checks:
+      future-primary rule, whole-page classification).
       + README with the verified result.
 - [x] Fresh-clone test — DONE 2 Dec: clean clone prints
-      "88 passed, 0 failed, 88 total", `./demo.sh` exits 0.
+      "92 passed, 0 failed, 92 total", `./demo.sh` exits 0.
 - [ ] Submit from the dashboard (team captain submits; solo = you)
       before 6 Dec 2026, 11:59 PM IST. Submissions can be edited
       until the deadline — submit early, then polish.

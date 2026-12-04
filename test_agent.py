@@ -231,6 +231,32 @@ def main() -> int:
     check("statement-period range stays out of other_deadlines",
           item["other_deadlines"] == [], f"got {item['other_deadlines']}")
 
+    # Live-page history: a past timeline date can out-score the live
+    # deadline; the future candidate must still win the primary slot,
+    # with the past one kept visible.
+    item = agent.parse_notice(
+        "Round 1 closed 16 Nov 2026 23:59 IST. Submissions close 6 Dec 2026.",
+        "x", TODAY)
+    check("past timeline date does not beat future deadline",
+          (item["deadline_ist"] or "").startswith("2026-12-06"),
+          f"got {item['deadline_ist']}")
+    check("past timeline date kept in other_deadlines",
+          any(o["deadline_ist"].startswith("2026-11-16")
+              for o in item["other_deadlines"]),
+          f"got {item['other_deadlines']}")
+
+    # Whole-page classification: a stray "refund" mention inside a
+    # hackathon page must not flip the category or the next action.
+    item = agent.parse_notice(
+        "Hack Days hackathon. Submissions close 6 Dec 2026. "
+        "Submit your project before the deadline. Refund policy applies "
+        "to paid add-ons.", "x", TODAY)
+    check("hackathon page with refund mention stays hackathon",
+          item["category"] == "hackathon", f"got {item['category']}")
+    check("hackathon next action is submit, not refund-check",
+          "submit" in (item["next_action"] or "").lower(),
+          f"got {item['next_action']}")
+
     # Exact US DST rule: mid-March is already PDT; DST ends 1 Nov 2026.
     dt = agent.to_ist(datetime(2026, 3, 15, 12, 0), "PT")
     check("PT 15 Mar 12:00 (PDT) -> IST 16 Mar 00:30",

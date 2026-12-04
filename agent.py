@@ -402,15 +402,25 @@ _CATEGORY_KEYWORDS = {
 
 
 def classify(text: str) -> str:
+    """Category by keyword-hit count, not first match.
+
+    A whole web page (via --url) can mention a stray investment word
+    ("refund policy") inside an unmistakably hackathon text; counting
+    hits lets the dominant topic win. Ties keep the original
+    investment > bill > hackathon precedence.
+    """
     low = text.lower()
+    best_category, best_hits = "other", 0
     for category in ("investment", "bill", "hackathon"):
+        hits = 0
         for kw in _CATEGORY_KEYWORDS[category]:
             if " " in kw:
-                if kw in low:
-                    return category
-            elif re.search(r"\b" + re.escape(kw) + r"\b", low):
-                return category
-    return "other"
+                hits += low.count(kw)
+            else:
+                hits += len(re.findall(r"\b" + re.escape(kw) + r"\b", low))
+        if hits > best_hits:
+            best_category, best_hits = category, hits
+    return best_category
 
 
 def next_action(text: str, category: str) -> str:
@@ -419,9 +429,9 @@ def next_action(text: str, category: str) -> str:
         return "Enable two-factor authentication before access is restricted"
     if "autopay" in low or "sip" in low:
         return "Set up AutoPay or add funds before the instalment date"
-    if "refund" in low or "unblock" in low:
+    if category == "investment" and ("refund" in low or "unblock" in low):
         return "Verify the refund/unblocked amount landed in your bank account"
-    if "allotment" in low:
+    if category == "investment" and "allotment" in low:
         return "Check the allotment status and any refund"
     if "credit" in low and ("close" in low or "request" in low):
         return "Request the free credits before requests close"
@@ -511,7 +521,14 @@ def parse_notice(text: str, source_name: str, today: date) -> dict:
         "days_left": None,
     }
     if usable:
-        best = usable[0]
+        # A page can carry historical dates (past rounds, timelines)
+        # that out-score the live deadline. When a future candidate
+        # exists, the primary pick is the best-scoring future one —
+        # triage acts on what is still ahead; past candidates stay
+        # visible in other_deadlines. With no future candidate, the
+        # best past one remains primary (genuinely overdue notice).
+        future = [c for c in usable if c["deadline"].date() >= today]
+        best = future[0] if future else usable[0]
         deadline = best["deadline"]
         item["deadline_ist"] = deadline.isoformat()
         item["deadline_text"] = best["raw"]
@@ -525,7 +542,9 @@ def parse_notice(text: str, source_name: str, today: date) -> dict:
         # so weak matches like a statement-period range stay out.
         seen = {deadline}
         others = []
-        for cand in usable[1:]:
+        for cand in usable:
+            if cand is best:
+                continue
             if (cand["score"] >= 2 or (cand["score"] >= 1 and cand["has_time"])) \
                     and cand["deadline"] not in seen:
                 seen.add(cand["deadline"])

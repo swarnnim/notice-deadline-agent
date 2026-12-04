@@ -124,7 +124,7 @@ Design choices, honestly stated:
   fetch uses a free trial key (500 requests, no card) and degrades
   gracefully without one.
 - **Rule-based extraction, not an LLM call.** Deterministic and testable:
-  the 88-assertion test suite pins exact expected deadlines, including
+  the 92-assertion test suite pins exact expected deadlines, including
   the PT→IST conversion that crosses the date line (1 Dec 12:00 PM PT →
   2 Dec 01:30 IST), DST boundary days, leap days, impossible dates and
   distractor rejection. An LLM extractor is a drop-in upgrade path (see
@@ -172,9 +172,18 @@ Fetch failures become checklist items with a `fetch_error` note instead
 of crashing the run. The API key is read from the environment only and
 is never printed.
 
-**Live-verification status:** implemented and offline-tested (see test
-suite, "Olostep fetch layer" block). A live run against a real page
-needs the builder's free-trial key; that one-command check is:
+**Live-verification status:** verified live 4 Dec 2026. The Olostep
+account (free Google sign-in) redeemed promo HMNG5KL for 5,000
+credits (balance 5,500), a live Olostep scrape of
+https://hackathon.homingo.co.in/hackathons/edition-01 returned
+200 OK, and the agent itself ran the same page through `--url`:
+primary deadline 2026-12-06 23:59 IST (category hackathon, next
+action "Finish and submit the project before the deadline"), 4 Dec
+in other_deadlines — output saved at
+`samples/olostep/live-run-2026-12-04.json`. The fetch layer (request
+shape, response parsing, no-key fallback, error paths) is covered
+offline in the 92-test suite; judging never needs a key. To run the
+agent against the live API:
 
 ```bash
 OLOSTEP_API_KEY=<key> python3 agent.py --url https://hackathon.homingo.co.in/hackathons/edition-01 --today 2026-12-01
@@ -209,7 +218,7 @@ python3 agent.py --input samples --today 2026-12-01 --explain
 # JSON to stdout instead of the summary
 python3 agent.py --input samples --today 2026-12-01 --format json
 
-# Tests only (88 assertions, exits non-zero on any failure)
+# Tests only (92 assertions, exits non-zero on any failure)
 python3 test_agent.py
 ```
 
@@ -222,7 +231,7 @@ current date in IST.
    hackathon deadline mail, electricity bill, IPO allotment/refund advice,
    workshop invite, GitHub 2FA warning, a PT-timezone credits deadline, a
    relative-date trial notice).
-2. Run `./demo.sh`. Point out the test results (88/88), then the checklist:
+2. Run `./demo.sh`. Point out the test results (92/92), then the checklist:
    overdue bill and IPO refund first, today's 2FA deadline and workshop
    next, then the week ahead — including the PT deadline correctly landing
    on 2 Dec 01:30 IST.
@@ -261,7 +270,7 @@ current date in IST.
 
 ## What works today vs future work
 
-**Works today (tested, 88/88 assertions):**
+**Works today (tested, 92/92 assertions):**
 
 - Ingest from a folder of `.txt`/`.md` files, stdin, `--text`, or
   `--url` pages (Olostep / recorded replay / plain fetch).
@@ -315,7 +324,7 @@ suite in `test_agent.py`.
 deadline-agent/
 ├── agent.py          # the agent: ingest → extract → classify → checklist
 ├── olostep_fetch.py  # Olostep /v1/scrapes client + offline replay + fallback
-├── test_agent.py     # 88-assertion test suite (fixed --today)
+├── test_agent.py     # 92-assertion test suite (fixed --today)
 ├── demo.sh           # tests + pipeline + .ics + Olostep replay
 ├── README.md         # this file
 ├── SUBMISSION.md     # paste-ready Hack Days dashboard package
