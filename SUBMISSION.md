@@ -75,7 +75,7 @@ detect the time-critical signal, prioritize by urgency, state the fix.
   be audited.
 
 **Why rules, not an LLM call.** Deterministic extraction is testable:
-an 92-assertion suite pins exact expected deadlines, including DST
+a 92-assertion suite pins exact expected deadlines, including DST
 boundary days, leap days, distractor rejection and the Olostep fetch
 layer (request shape, recorded-response replay, no-key fallback, error
 paths). Where the rules are unsure, the output says `low confidence —
