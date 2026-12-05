@@ -159,6 +159,6 @@ Solo — Swarnnim Agnihotri
       + README with the verified result.
 - [x] Fresh-clone test — DONE 2 Dec: clean clone prints
       "92 passed, 0 failed, 92 total", `./demo.sh` exits 0.
-- [ ] Submit from the dashboard (team captain submits; solo = you)
+- [x] Submit from the dashboard (team captain submits; solo = you) — DONE 5 Dec 2026 23:04 IST: "Project submitted: Notice-to-Deadline Agent" confirmed at hackathon.homingo.co.in/me/HK26-GVQ2J3#submission; edits allowed until 6 Dec 23:59 IST. Form adaptations: no Track/Problem/Tagline fields — Automation + B1/B3 declared in Summary line 1 (account's registered track "Agents" is locked); Summary condensed to 1838/2000 chars preserving all sections (full verbatim text remains in this file); pitch deck filed as the GitHub pitch-deck.pdf link; Live website left blank (local CLI by design).
       before 6 Dec 2026, 11:59 PM IST. Submissions can be edited
       until the deadline — submit early, then polish.
