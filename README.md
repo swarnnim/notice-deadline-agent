@@ -2,6 +2,24 @@
 
 **Homingo Hack Days 2026 — Automation track**
 
+[![Tests](https://img.shields.io/badge/tests-92%2F92%20passing-brightgreen)](test_agent.py)
+[![Python](https://img.shields.io/badge/python-3.x%20stdlib%20only-blue)](agent.py)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+
+**[▶ Live demo](https://swarnnim.github.io/notice-deadline-agent/)** ·
+[Demo video](https://youtu.be/3uirnGLcsn4) ·
+[Pitch deck](pitch-deck.pdf)
+
+```mermaid
+flowchart LR
+    A[Notice text / inbox files] --> C[Date-candidate scoring]
+    B[Notice URL] -->|Olostep web-data API| C
+    C --> D[Deadline + confidence + next action]
+    D --> E[Sorted checklist]
+    E --> F[Calendar .ics export]
+    E --> G[JSON output]
+```
+
 An agent that reads the notices that pile up in your inbox — SIP reminders,
 hackathon mails, bills, IPO allotment advices, workshop invites, security
 warnings — and turns each one into a single sorted deadline checklist with
