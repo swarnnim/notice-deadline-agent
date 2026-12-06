@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 **[▶ Live demo](https://swarnnim.github.io/notice-deadline-agent/)** ·
-[Demo video](https://youtu.be/3uirnGLcsn4) ·
+[Demo video](demo-video.mp4) ·
 [Pitch deck](pitch-deck.pdf)
 
 ```mermaid
