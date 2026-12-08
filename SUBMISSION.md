@@ -115,8 +115,8 @@ https://github.com/swarnnim/notice-deadline-agent
 
 ## Demo video link (required)
 
-https://youtu.be/3uirnGLcsn4 (YouTube unlisted, 2:56, 720p — anyone
-with the link can watch; verified playing 4 Dec 2026)
+https://github.com/swarnnim/notice-deadline-agent/blob/main/demo-video.mp4
+(repo-hosted, 2:56, 720p — anyone can watch; verified playing 4 Dec 2026)
 
 ## Deployed link (optional)
 
@@ -145,10 +145,9 @@ Solo — Swarnnim Agnihotri
 - [x] `git push` the latest local commits to GitHub — DONE 2 Dec
       (commit 91f419b453; GitHub was stale at 46 tests, now 88).
 - [x] Upload `demo-video.mp4` — DONE 4 Dec 2026 v3 re-render
-      (92 tests + live Olostep scene; unlisted,
-      https://youtu.be/3uirnGLcsn4, checks clean, playback verified;
-      the 2 Dec 88-test cut https://youtu.be/PFwcTFLhpYY is
-      superseded).
+      (92 tests + live Olostep scene; repo-hosted
+      as demo-video.mp4 in this repository, checks clean, playback
+      verified; the 2 Dec 88-test cut is superseded).
 - [x] Run the Olostep live check — DONE 4 Dec 2026: account +
       HMNG5KL redeemed (5,500 credits), live Playground scrape
       200 OK, agent `--url` run returned 2026-12-06 primary
