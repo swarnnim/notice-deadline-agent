@@ -236,7 +236,7 @@ if (typeof document !== "undefined") {
     $("out").hidden = false;
     $("results-heading").focus();
     announce(plan.dl
-      ? "Action plan ready. Deadline " + dateInWords(plan.dl.date) + ", " + daysInWords(plan.dl.days) + ". " + plan.risks.length + " thing(s) to check."
+      ? "Action plan ready. Deadline " + dateInWords(plan.dl.date) + ", " + daysInWords(plan.dl.days) + ". " + (plan.risks.length === 1 ? "1 thing to check." : plan.risks.length + " things to check.")
       : "Action plan ready. No deadline was found in this notice.");
   }
 
