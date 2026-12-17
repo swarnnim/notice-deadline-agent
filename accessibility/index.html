@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-textsize="normal" data-contrast="normal" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AccessDeadline: a plain-language, screen-reader-first reader for student notices. Paste a notice and get the deadline, fee, first step and things to check — in plain words, large text or high contrast. Runs fully in your browser.">
+<title>AccessDeadline — plain-language deadline reader</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="wrap">
+<header>
+  <h1>AccessDeadline</h1>
+  <p class="sub">Paste any student notice — hackathon, scholarship, exam, internship — and get the deadline, the fee, the first step and the things to check, in plain words. Built for screen readers, keyboards, large text and high contrast. Runs fully in your browser: no account, no cost, nothing leaves this page.</p>
+  <fieldset>
+    <legend>Display settings</legend>
+    <div class="settings-row" role="group" aria-label="Text size">
+      <span id="textsize-label">Text size:</span>
+      <label><input type="radio" name="textsize" value="normal" checked aria-labelledby="textsize-label"> Normal</label>
+      <label><input type="radio" name="textsize" value="large" aria-labelledby="textsize-label"> Large</label>
+      <label><input type="radio" name="textsize" value="xlarge" aria-labelledby="textsize-label"> Extra large</label>
+    </div>
+    <div class="settings-row">
+      <label><input type="checkbox" id="contrast-toggle"> High contrast</label>
+      <label><input type="checkbox" id="motion-toggle"> Reduce motion</label>
+      <button type="button" class="secondary" id="reset-prefs">Reset display settings</button>
+    </div>
+    <p class="hint">Settings are saved in this browser only. High contrast and reduced motion also follow your system settings on first visit.</p>
+  </fieldset>
+</header>
+
+<main id="main">
+  <section class="card" aria-labelledby="paste-heading">
+    <h2 id="paste-heading">1 · Paste a notice</h2>
+    <label class="field" for="notice">Notice text</label>
+    <textarea id="notice" aria-describedby="notice-hint">Hack4Service: AcessHack
+Build a project that promotes accessibility and inclusion. Submissions close on December 18, 2026 at 5:00 PM EST.
+Students 13+ worldwide can enter. Registration is free. Submit a public project link, description, 3 screenshots, tech stack and GitHub repository link on Devpost.</textarea>
+    <p class="hint" id="notice-hint">Tip: press Control + Enter while typing to build your action plan. Press Escape to clear the results.</p>
+    <div class="row">
+      <label for="profile">Your profile <span class="small">(optional, used only to flag eligibility risks)</span></label>
+      <input type="text" id="profile" value="diploma student" size="18" autocomplete="off">
+    </div>
+    <div class="row">
+      <button type="button" id="run">Build my action plan</button>
+      <button type="button" class="secondary" id="sample-scholarship">Try a scholarship notice</button>
+      <button type="button" class="secondary" id="sample-hackathon">Try the AcessHack notice</button>
+      <button type="button" class="secondary" id="clear">Clear results</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="out" aria-labelledby="results-heading" hidden>
+    <h2 id="results-heading" tabindex="-1">2 · Your action plan</h2>
+    <h3>In plain words</h3>
+    <p class="plain-box" id="plain-summary"></p>
+    <div class="row">
+      <button type="button" class="secondary" id="listen" aria-pressed="false">Listen to the summary</button>
+    </div>
+    <h3>Full plan</h3>
+    <div id="plan"></div>
+    <div class="row">
+      <button type="button" class="secondary" id="dl">Download calendar file (.ics)</button>
+      <button type="button" class="secondary" id="cp">Copy plan as Markdown</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="about-heading">
+    <h2 id="about-heading">Why this exists — and what it does not do</h2>
+    <p>Students miss opportunities not from lack of skill but from buried deadlines, hidden fees and eligibility fine print — and dense notice prose is a bigger barrier for screen-reader users, low-vision readers and anyone reading in a second language. This tool reads the notice the way a careful friend would, then hands you a checklist and a calendar reminder, in plain words first.</p>
+    <p>This tool does <strong>not</strong> check the official page for you. Always verify dates and fees on the official page before you act. It reads only the text you paste; it never sends your text anywhere.</p>
+    <p class="small">Built by Swarnnim Agnihotri. What is new here: this accessibility layer was built on 17 December 2026 during Hack4Service: AcessHack — plain-language summaries, screen-reader announcements and focus flow, large-text and high-contrast modes, reduced-motion support, keyboard shortcuts, and a contrast-tested palette. The deadline-extraction engine underneath is the author's earlier Notice-to-Deadline Agent (built November–December 2026; its Python engine and JavaScript demo are in the same repository), reused unchanged in behaviour. <a href="https://github.com/swarnnim/notice-deadline-agent">Source code on GitHub</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <p>AccessDeadline — an accessibility layer over the Notice-to-Deadline Agent. Free and open source. If a date in a plan looks wrong, trust the official notice, not this page.</p>
+</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

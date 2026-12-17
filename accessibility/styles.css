@@ -1,0 +1,97 @@
+/* AccessDeadline styles. Sizing in rem so text-size modes scale everything.
+ * Colours are the PALETTE pairs in app.js; node tests assert WCAG ratios:
+ * default text/bg >= 7:1, muted >= 4.5:1, button >= 4.5:1, risk >= 4.5:1.
+ */
+:root { color-scheme: dark; }
+html[data-textsize="normal"] { font-size: 100%; }
+html[data-textsize="large"] { font-size: 125%; }
+html[data-textsize="xlarge"] { font-size: 150%; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  margin: 0; background: #0f172a; color: #e2e8f0; line-height: 1.6;
+}
+.wrap { max-width: 62rem; margin: 0 auto; padding: 1.75rem 1.125rem 3.75rem; }
+h1 { font-size: 1.75rem; margin: 0 0 0.375rem; line-height: 1.25; }
+h2 { font-size: 1.125rem; margin: 0.25rem 0 0.625rem; }
+h3 { font-size: 1rem; margin: 1rem 0 0.375rem; }
+.sub { color: #cbd5e1; margin: 0 0 1.25rem; }
+.card { background: #1e293b; border: 1px solid #475569; border-radius: 0.875rem; padding: 1.125rem; margin: 0.875rem 0; }
+.small { color: #cbd5e1; font-size: 0.875rem; }
+a { color: #7dd3fc; }
+a:hover, a:focus { text-decoration-thickness: 2px; }
+
+/* Visible keyboard focus everywhere — never remove the outline. */
+:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; border-radius: 4px; }
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 10;
+  background: #38bdf8; color: #082f49; font-weight: 700;
+  padding: 0.625rem 1rem; border-radius: 0.625rem;
+}
+.skip-link:focus { top: 1rem; }
+
+fieldset { border: 1px solid #475569; border-radius: 0.625rem; padding: 0.75rem 1rem; margin: 0 0 0.875rem; }
+legend { font-weight: 700; padding: 0 0.375rem; }
+.settings-row { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; }
+.settings-row label { display: inline-flex; gap: 0.375rem; align-items: center; cursor: pointer; }
+input[type="radio"], input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: #38bdf8; }
+
+label.field { display: block; font-weight: 700; margin-bottom: 0.375rem; }
+.hint { font-size: 0.875rem; color: #cbd5e1; margin: 0.375rem 0 0; }
+textarea {
+  width: 100%; min-height: 10.625rem; background: #0b1220; color: #e2e8f0;
+  border: 1px solid #64748b; border-radius: 0.625rem; padding: 0.75rem; box-sizing: border-box;
+  font: inherit; line-height: 1.6;
+}
+input[type="text"] {
+  background: #0b1220; color: #e2e8f0; border: 1px solid #64748b;
+  border-radius: 0.5rem; padding: 0.5625rem; font: inherit;
+}
+button {
+  background: #38bdf8; color: #082f49; border: 0; border-radius: 0.625rem;
+  padding: 0.6875rem 1.125rem; font: inherit; font-weight: 700; cursor: pointer;
+}
+button.secondary { background: #334155; color: #e2e8f0; border: 1px solid #64748b; }
+.row { display: flex; gap: 0.625rem; flex-wrap: wrap; align-items: center; margin-top: 0.75rem; }
+.badge {
+  display: inline-block; background: #164e63; color: #cffafe;
+  border-radius: 999px; padding: 0.1875rem 0.625rem; font-size: 0.875rem; margin-right: 0.375rem;
+}
+.warn { font-weight: 700; color: #fecaca; }
+.risk { color: #fecaca; }
+.ok { color: #86efac; }
+pre { white-space: pre-wrap; background: #0b1220; padding: 0.875rem; border-radius: 0.625rem; overflow: auto; }
+li { margin: 0.3125rem 0; }
+.plain-box { background: #0b1220; border-left: 4px solid #38bdf8; border-radius: 0.375rem; padding: 0.875rem 1rem; font-size: 1.0625rem; }
+.status { font-weight: 700; }
+footer { margin-top: 2rem; }
+footer p { color: #cbd5e1; font-size: 0.875rem; }
+
+/* High-contrast mode: near-black/white/yellow, no muted text, thicker borders. */
+html[data-contrast="high"] body { background: #000000; color: #ffffff; }
+html[data-contrast="high"] .card { background: #000000; border: 2px solid #ffffff; }
+html[data-contrast="high"] .sub, html[data-contrast="high"] .small, html[data-contrast="high"] .hint, html[data-contrast="high"] footer p { color: #ffffff; }
+html[data-contrast="high"] a { color: #ffff00; }
+html[data-contrast="high"] button { background: #ffff00; color: #000000; }
+html[data-contrast="high"] button.secondary { background: #000000; color: #ffffff; border: 2px solid #ffffff; }
+html[data-contrast="high"] textarea, html[data-contrast="high"] input[type="text"] { background: #000000; color: #ffffff; border: 2px solid #ffffff; }
+html[data-contrast="high"] .badge { background: #000000; color: #ffff00; border: 2px solid #ffff00; }
+html[data-contrast="high"] .warn, html[data-contrast="high"] .risk { color: #ffffff; }
+html[data-contrast="high"] .plain-box { background: #000000; border-left-color: #ffff00; }
+html[data-contrast="high"] fieldset { border: 2px solid #ffffff; }
+html[data-contrast="high"] :focus-visible { outline-color: #ffff00; }
+html[data-contrast="high"] .skip-link { background: #ffff00; color: #000000; }
+html[data-contrast="high"] pre { background: #000000; border: 1px solid #ffffff; }
+
+/* Reduced motion: no smooth scrolling or transitions. */
+html[data-motion="reduced"] * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+/* Forced-colors (Windows High Contrast): let the OS palette win. */
+@media (forced-colors: active) {
+  .card, textarea, input[type="text"], .plain-box, pre { border: 1px solid ButtonText; }
+  button { border: 1px solid ButtonText; }
+  :focus-visible { outline: 3px solid Highlight; }
+}
