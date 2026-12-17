@@ -121,6 +121,12 @@ test('index.html has skip link, landmarks, labels and live status region', () =>
   assert.ok(!/role="button"/.test(html), 'no fake buttons: use real <button> elements');
 });
 
+test('render announcement pluralises "thing to check" (no "thing(s)")', () => {
+  const js = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8');
+  assert.ok(!/thing\(s\)/.test(js), 'announcement must not contain "thing(s)"');
+  assert.match(js, /1 thing to check/);
+});
+
 test('styles.css has a visible focus style and no colour-only risk signal', () => {
   const css = fs.readFileSync(path.join(DIR, 'styles.css'), 'utf8');
   assert.match(css, /:focus-visible\s*\{[^}]*outline:/);
