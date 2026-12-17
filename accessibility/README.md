@@ -52,13 +52,13 @@ this folder is the event-period work.
 - `app.js` — extraction engine (port) + plain-language summary + contrast
   helpers + display preferences + DOM wiring
 - `styles.css` — rem-based styles, high-contrast and reduced-motion modes
-- `tests/test_access.js` — 16 node tests (extraction, plain language,
+- `tests/test_access.js` — 17 node tests (extraction, plain language,
   WCAG contrast of the exact palette, HTML structure, preferences)
 
 ## Tests
 
 ```sh
-node --test accessibility/tests/test_access.js   # 16/16 pass
+node --test accessibility/tests/test_access.js   # 17/17 pass
 ```
 
 The base agent's Python tests still pass untouched:

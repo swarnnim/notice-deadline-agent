@@ -11,7 +11,7 @@ const path = require('node:path');
 const {
   analyzeNotice, parseDates, plainSummary, dateInWords, daysInWords,
   contrastRatio, PALETTE, prefsToAttrs, prefsFromStorage, prefsFromMedia,
-  DEFAULT_PREFS, toICS, toMarkdown
+  prefsFromSearch, DEFAULT_PREFS, toICS, toMarkdown
 } = require('../app.js');
 
 const DIR = path.join(__dirname, '..');
@@ -146,6 +146,15 @@ test('prefsFromStorage falls back to defaults on bad or missing data', () => {
 test('prefsFromMedia honours prefers-contrast and prefers-reduced-motion', () => {
   const mm = q => ({ matches: q === '(prefers-contrast: more)' });
   assert.deepEqual(prefsFromMedia(mm), { textSize: 'normal', highContrast: true, reduceMotion: false });
+});
+
+test('prefsFromSearch applies only valid preview overrides and reports run', () => {
+  const r = prefsFromSearch('?run=1&contrast=high&textsize=large&motion=reduced', DEFAULT_PREFS);
+  assert.deepEqual(r.prefs, { textSize: 'large', highContrast: true, reduceMotion: true });
+  assert.equal(r.run, true);
+  const bad = prefsFromSearch('?textsize=huge&contrast=maybe', DEFAULT_PREFS);
+  assert.deepEqual(bad.prefs, DEFAULT_PREFS);
+  assert.equal(bad.run, false);
 });
 
 /* ---- exports ---- */
