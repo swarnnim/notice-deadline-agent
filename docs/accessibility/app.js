@@ -165,6 +165,18 @@ function prefsFromMedia(matchMediaFn) {
   }
   return p;
 }
+/* NEW (AcessHack): shareable preview links, e.g. ?run=1&contrast=high&textsize=large.
+ * Overrides apply for this visit only and are never saved to storage. */
+function prefsFromSearch(search, base) {
+  const qs = new URLSearchParams(search);
+  const p = { ...base };
+  if (["normal", "large", "xlarge"].includes(qs.get("textsize"))) p.textSize = qs.get("textsize");
+  if (qs.get("contrast") === "high") p.highContrast = true;
+  if (qs.get("contrast") === "normal") p.highContrast = false;
+  if (qs.get("motion") === "reduced") p.reduceMotion = true;
+  if (qs.get("motion") === "full") p.reduceMotion = false;
+  return { prefs: p, run: qs.get("run") === "1" };
+}
 
 /* ---- calendar + markdown export (ported from the base agent) ---- */
 function toICS(plan) {
@@ -185,7 +197,7 @@ function toMarkdown(plan) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { analyzeNotice, parseDates, plainSummary, dateInWords, daysInWords, feeInWords, contrastRatio, luminance, PALETTE, prefsToAttrs, prefsFromStorage, prefsFromMedia, DEFAULT_PREFS, toICS, toMarkdown };
+  module.exports = { analyzeNotice, parseDates, plainSummary, dateInWords, daysInWords, feeInWords, contrastRatio, luminance, PALETTE, prefsToAttrs, prefsFromStorage, prefsFromMedia, prefsFromSearch, DEFAULT_PREFS, toICS, toMarkdown };
 }
 
 /* ---- DOM wiring (browser only) ---- */
@@ -197,12 +209,13 @@ if (typeof document !== "undefined") {
   if (!window.localStorage.getItem("accessdeadline:prefs")) prefs = mediaPrefs;
   let lastPlan = null, speaking = false;
 
-  function applyPrefs() {
+  function applyPrefs(persist) {
     const attrs = prefsToAttrs(prefs);
     Object.entries(attrs).forEach(([k, v]) => document.documentElement.setAttribute(k, v));
     document.querySelectorAll('input[name="textsize"]').forEach(r => { r.checked = (r.value === prefs.textSize); });
     $("contrast-toggle").checked = prefs.highContrast;
     $("motion-toggle").checked = prefs.reduceMotion;
+    if (persist === false) return;
     try { window.localStorage.setItem("accessdeadline:prefs", JSON.stringify(prefs)); } catch (e) { /* storage unavailable: settings apply for this visit only */ }
   }
   function announce(msg) { $("status").textContent = msg; }
@@ -291,6 +304,9 @@ if (typeof document !== "undefined") {
   }
 
   applyPrefs();
+  const preview = prefsFromSearch(window.location.search, prefs);
+  if (preview.prefs !== prefs) { prefs = preview.prefs; applyPrefs(false); }
+  if (preview.run) runAnalysis();
   if (!$("notice").value.trim()) {
     $("notice").value = "Hack4Service: AcessHack\nBuild a project that promotes accessibility and inclusion. Submissions close on December 18, 2026 at 5:00 PM EST.\nStudents 13+ worldwide can enter. Registration is free. Submit a public project link, description, 3 screenshots, tech stack and GitHub repository link on Devpost.";
   }
